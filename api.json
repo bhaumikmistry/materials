@@ -1,5 +1,20 @@
 [
   {
+    "id": 11,
+    "title": "SHOKZ OpenRun Pro 2 bone conduction sport headphones",
+    "link": "https://shokz.com/products/openrun-pro-2",
+    "domain": "shokz.com",
+    "status": "own",
+    "category": "play",
+    "price": "$124.95",
+    "scrapedPrice": "$179.95",
+    "note": "Black.",
+    "image": "https://shokz.com/cdn/shop/files/OpenRun_Pro_2-BK-1.webp?v=1772616674&width=1000",
+    "imageSource": "photo",
+    "checked": true,
+    "createdAt": "2026-11-30T15:56:34Z"
+  },
+  {
     "id": 10,
     "title": "Nothing CMF Watch",
     "link": "https://www.amazon.com/dp/B0F66MS88R",
@@ -24,8 +39,8 @@
     "price": "",
     "scrapedPrice": "",
     "note": "",
-    "image": "https://m.media-amazon.com/images/I/51lEvBqF31L.jpg",
-    "imageSource": "link",
+    "image": "https://m.media-amazon.com/images/I/51lEvBqF31L._AC_SL1100_.jpg",
+    "imageSource": "photo",
     "checked": true,
     "createdAt": "2026-11-19T21:30:57Z"
   },
@@ -39,8 +54,8 @@
     "price": "",
     "scrapedPrice": "",
     "note": "",
-    "image": "https://m.media-amazon.com/images/I/513vJrvGQiL.jpg",
-    "imageSource": "link",
+    "image": "https://m.media-amazon.com/images/I/513vJrvGQiL._AC_SL1500_.jpg",
+    "imageSource": "photo",
     "checked": true,
     "createdAt": "2026-11-19T21:30:52Z"
   },
@@ -69,8 +84,8 @@
     "price": "",
     "scrapedPrice": "",
     "note": "Stainless steel.",
-    "image": "https://www.muji.us/cdn/shop/files/4550002882716_1260_1200x1200.jpg?v=1762034430",
-    "imageSource": "link",
+    "image": "https://www.muji.us/cdn/shop/files/4550002882716_05_org_700x.jpg?v=1773775341",
+    "imageSource": "photo",
     "checked": true,
     "createdAt": "2026-11-19T21:30:44Z"
   },
