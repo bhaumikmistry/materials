@@ -153,6 +153,36 @@ export function isGenericImage(url) {
   return GENERIC_IMAGES.some((re) => re.test(url || ''))
 }
 
+/**
+ * Most stores describe the product in a script of structured data, with the
+ * price in an offer. That is the same text a search engine reads, so it is a
+ * steadier place to find a price than the page's markup.
+ */
+export function priceFromStructuredData(html) {
+  for (const m of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    let data
+    try {
+      data = JSON.parse(m[1])
+    } catch {
+      continue
+    }
+    const seen = []
+    const walk = (n) => {
+      if (!n || typeof n !== 'object') return
+      if (Array.isArray(n)) return n.forEach(walk)
+      if (n.offers) for (const o of [].concat(n.offers)) seen.push(o)
+      Object.values(n).forEach(walk)
+    }
+    walk(data)
+    for (const o of seen) {
+      const amount = o.price ?? o.lowPrice
+      const text = amount === undefined ? '' : formatPrice(amount, o.priceCurrency || '')
+      if (text) return text
+    }
+  }
+  return ''
+}
+
 /** What a product page says about itself: a picture and, if it shares one, a price. */
 export function readPage(html, pageUrl) {
   let image = metaContent(html, ['og:image:secure_url', 'og:image', 'twitter:image', 'twitter:image:src'])
@@ -166,7 +196,7 @@ export function readPage(html, pageUrl) {
   const amount = metaContent(html, ['product:price:amount', 'og:price:amount'])
   const currency = metaContent(html, ['product:price:currency', 'og:price:currency'])
   const ok = /^https?:\/\//.test(image) && !isGenericImage(image)
-  return { image: ok ? image : '', price: amount ? formatPrice(amount, currency) : '' }
+  return { image: ok ? image : '', price: (amount ? formatPrice(amount, currency) : '') || priceFromStructuredData(html) }
 }
 
 /** Where a picture's local copy lives, relative to the repo root. */

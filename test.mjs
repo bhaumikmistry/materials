@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseIssue, formSections, isPublicUrl, readPage, formatPrice, firstImage, isGenericImage, localImagePath, shortHash } from './lib.mjs'
+import { parseIssue, formSections, isPublicUrl, readPage, formatPrice, firstImage, isGenericImage, localImagePath, shortHash, priceFromStructuredData } from './lib.mjs'
 
 const form = (o) =>
   `### Link\n\n${o.link}\n\n### Status\n\n${o.status}\n\n### Category\n\n${o.category}\n\n### Price\n\n${o.price || '_No response_'}\n\n### Note\n\n${o.note || '_No response_'}\n\n### Photo\n\n${o.photo || '_No response_'}`
@@ -101,4 +101,38 @@ test('a picture copy has a stable path, and its address changes when the source 
   assert.equal(shortHash('https://a.example/1.png'), shortHash('https://a.example/1.png'))
   assert.notEqual(shortHash('https://a.example/1.png'), shortHash('https://a.example/2.png'))
   assert.equal(shortHash('x').length, 8)
+})
+
+test('every picture comes out as the same square with the product centred and padded', async () => {
+  const { normalizePicture, CANVAS, BOX } = await import('./picture.mjs')
+  const sharp = (await import('sharp')).default
+  const blob = async (w, h, bw, bh, bg) =>
+    sharp({ create: { width: w, height: h, channels: 3, background: bg } })
+      .composite([{ input: { create: { width: bw, height: bh, channels: 3, background: '#cc2200' } }, left: Math.round((w - bw) / 2), top: Math.round((h - bh) / 2) }])
+      .png()
+      .toBuffer()
+  const cases = [
+    await blob(600, 400, 300, 40, '#ffffff'), // a wide thin product, lots of white
+    await blob(300, 900, 40, 800, '#ffffff'), // a tall thin product filling its frame
+    await blob(500, 500, 100, 100, '#f2f2f2'), // small product on a grey backdrop
+  ]
+  for (const input of cases) {
+    const out = await normalizePicture(input)
+    const meta = await sharp(out).metadata()
+    assert.equal(meta.width, CANVAS)
+    assert.equal(meta.height, CANVAS)
+    // The red product must fill one side of the box and sit centred, with the white border outside it.
+    const { info } = await sharp(out).flatten({ background: '#fff' }).trim({ threshold: 20 }).toBuffer({ resolveWithObject: true })
+    assert.ok(Math.max(info.width, info.height) >= BOX - 4 && Math.max(info.width, info.height) <= BOX + 4, `longest side ${Math.max(info.width, info.height)} should be about ${BOX}`)
+  }
+})
+
+test('a price is read from the structured data of a product page', () => {
+  const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`
+  assert.equal(priceFromStructuredData(ld({ '@type': 'Product', offers: { '@type': 'Offer', price: '14.9', priceCurrency: 'USD' } })), '$14.90')
+  assert.equal(priceFromStructuredData(ld({ '@graph': [{ '@type': 'Product', offers: [{ price: 179.95, priceCurrency: 'USD' }] }] })), '$179.95')
+  assert.equal(priceFromStructuredData(ld({ '@type': 'Product', offers: { lowPrice: '1.4', priceCurrency: 'USD' } })), '$1.40')
+  assert.equal(priceFromStructuredData('<script type="application/ld+json">{broken</script>'), '')
+  assert.equal(priceFromStructuredData('<p>no data</p>'), '')
+  assert.equal(readPage(ld({ offers: { price: 2.9, priceCurrency: 'USD' } }) + '<meta property="og:image" content="https://a.example/i.png">', 'https://a.example/').price, '$2.90')
 })

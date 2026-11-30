@@ -8,14 +8,13 @@
  * is the last resort for pages that have none.
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs'
-import sharp from 'sharp'
+import { normalizePicture, PICTURE_VERSION } from './picture.mjs'
 import { parseIssue, isPublicUrl, readPage, isGenericImage, localImagePath, shortHash } from './lib.mjs'
 
 const [OWNER, NAME] = (process.env.GITHUB_REPOSITORY || 'bhaumikmistry/materials').split('/')
 const TOKEN = process.env.GITHUB_TOKEN
 const FETCH_TIMEOUT_MS = 15000
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024
-const MAX_SIDE = 1200
 const RAW = `https://raw.githubusercontent.com/${OWNER}/${NAME}/main`
 const UA = 'Mozilla/5.0 (compatible; materials-bot; +https://materials.bhaumikmistry.com)'
 
@@ -97,19 +96,16 @@ async function fetchImage(url) {
 async function keepCopy(id, source, before) {
   const file = localImagePath(id)
   try {
-    if (!(before && before.imageFrom === source && existsSync(file))) {
+    const upToDate = before && before.imageFrom === source && before.imgv === PICTURE_VERSION && existsSync(file)
+    if (!upToDate) {
       const buf = await fetchImage(source)
       mkdirSync('images', { recursive: true })
-      await sharp(buf, { failOn: 'none' })
-        .rotate()
-        .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: 82 })
-        .toFile(file)
+      writeFileSync(file, await normalizePicture(buf))
     }
-    return { image: `${RAW}/${file}?v=${shortHash(source)}`, imageFrom: source }
+    return { image: `${RAW}/${file}?v=${shortHash(source + PICTURE_VERSION)}`, imageFrom: source, imgv: PICTURE_VERSION }
   } catch (e) {
     console.log(`  #${id} keeping ${source.slice(0, 70)} as is: ${e.message}`)
-    return { image: source, imageFrom: '' }
+    return { image: source, imageFrom: '', imgv: 0 }
   }
 }
 
@@ -178,7 +174,7 @@ async function main() {
 
     const imageSource = p.pick ? 'photo' : image ? 'link' : p.photo ? 'photo' : ''
     const chosen = p.pick || image || p.photo
-    const kept = chosen ? await keepCopy(issue.number, chosen, old) : { image: '', imageFrom: '' }
+    const kept = chosen ? await keepCopy(issue.number, chosen, old) : { image: '', imageFrom: '', imgv: 0 }
     objects.push({
       id: issue.number,
       title: p.title,
@@ -191,6 +187,7 @@ async function main() {
       note: p.note,
       image: kept.image,
       imageFrom: kept.imageFrom,
+      imgv: kept.imgv,
       imageSource,
       checked,
       createdAt: issue.created_at,
