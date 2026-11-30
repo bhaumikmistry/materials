@@ -1,0 +1,8 @@
+{
+  "name": "materials",
+  "private": true,
+  "description": "Builds api.json and a local copy of every picture from the issues in this repo.",
+  "dependencies": {
+    "sharp": "^0.33.5"
+  }
+}

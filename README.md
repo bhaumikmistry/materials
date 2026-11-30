@@ -29,11 +29,16 @@ rest. A label always wins over the form, so changing one is the whole edit.
 - Open or closed makes no difference, both show. To remove an object, delete
   the issue.
 - A link is read once. Edit the link to read it again.
+- Every picture is downloaded, shrunk to at most 1200px and kept in `images/` as
+  `<issue number>.webp`, so the site does not depend on a store's CDN. If a
+  picture cannot be downloaded the original address is used instead. Deleting
+  an issue deletes its picture, and choosing a different photo replaces it.
 - Links to localhost, private addresses and non-web schemes are never fetched.
 
 ## Development
 
 ```
+npm install
 node --test test.mjs
 GITHUB_TOKEN=$(gh auth token) node index.mjs
 ```

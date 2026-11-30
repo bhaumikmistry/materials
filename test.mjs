@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseIssue, formSections, isPublicUrl, readPage, formatPrice, firstImage, isGenericImage } from './lib.mjs'
+import { parseIssue, formSections, isPublicUrl, readPage, formatPrice, firstImage, isGenericImage, localImagePath, shortHash } from './lib.mjs'
 
 const form = (o) =>
   `### Link\n\n${o.link}\n\n### Status\n\n${o.status}\n\n### Category\n\n${o.category}\n\n### Price\n\n${o.price || '_No response_'}\n\n### Note\n\n${o.note || '_No response_'}\n\n### Photo\n\n${o.photo || '_No response_'}`
@@ -94,4 +94,11 @@ test('a photo in the form is a deliberate pick, one elsewhere in the body is not
   const stray = parseIssue({ title: 'x', labels: [], body: 'https://a.example/x\n![p](https://cdn.example/stray.png)' })
   assert.equal(stray.pick, '')
   assert.equal(stray.photo, 'https://cdn.example/stray.png')
+})
+
+test('a picture copy has a stable path, and its address changes when the source does', () => {
+  assert.equal(localImagePath(7), 'images/7.webp')
+  assert.equal(shortHash('https://a.example/1.png'), shortHash('https://a.example/1.png'))
+  assert.notEqual(shortHash('https://a.example/1.png'), shortHash('https://a.example/2.png'))
+  assert.equal(shortHash('x').length, 8)
 })

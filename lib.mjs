@@ -4,6 +4,8 @@
  * deciding whether a URL is safe to fetch from a CI runner.
  */
 
+import { createHash } from 'node:crypto'
+
 export const CATEGORIES = ['live', 'work', 'play', 'eat', 'wear', 'care']
 export const STATUSES = ['own', 'want']
 
@@ -166,3 +168,13 @@ export function readPage(html, pageUrl) {
   const ok = /^https?:\/\//.test(image) && !isGenericImage(image)
   return { image: ok ? image : '', price: amount ? formatPrice(amount, currency) : '' }
 }
+
+/** Where a picture's local copy lives, relative to the repo root. */
+export const localImagePath = (id) => `images/${id}.webp`
+
+/**
+ * A short fingerprint of where a picture came from. It goes on the end of the
+ * copy's address, so choosing a different picture for the same object changes
+ * the address and nobody is served the old one from a cache.
+ */
+export const shortHash = (text) => createHash('sha1').update(String(text)).digest('hex').slice(0, 8)
