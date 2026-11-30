@@ -87,3 +87,11 @@ test('a store logo or placeholder is not a product picture', () => {
   const html = `<meta property="og:image" content="https://m.media-amazon.com/images/G/01/share-icons/previewdoh/amazon.png">`
   assert.deepEqual(readPage(html, 'https://www.amazon.com/dp/X'), { image: '', price: '' })
 })
+
+test('a photo in the form is a deliberate pick, one elsewhere in the body is not', () => {
+  const withPhoto = parseIssue({ title: 'x', labels: [], body: form({ link: 'https://a.example/x', status: 'Own', category: 'Play', photo: '![p](https://cdn.example/black.png)' }) })
+  assert.equal(withPhoto.pick, 'https://cdn.example/black.png')
+  const stray = parseIssue({ title: 'x', labels: [], body: 'https://a.example/x\n![p](https://cdn.example/stray.png)' })
+  assert.equal(stray.pick, '')
+  assert.equal(stray.photo, 'https://cdn.example/stray.png')
+})

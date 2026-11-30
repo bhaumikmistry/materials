@@ -16,7 +16,7 @@ Open a new issue and pick **Object**. The title is the name.
 | Category | Live, Work, Play, Eat, Wear or Care. |
 | Price | Optional. Wins over a price found on the page. Write it as it should show. |
 | Note | Optional. A line on why. |
-| Photo | Optional. Drag an image in. Only used when the link has no picture. |
+| Photo | Optional. Drag an image in or paste its address. When given it is the picture, even if the link has one. Without it the link's own picture is used. |
 
 From a phone, a plain issue works too: the first line of the body is the link,
 the rest is the note, and the `own` / `want` and category labels carry the

@@ -78,6 +78,9 @@ export function parseIssue(issue) {
     category,
     price: (f.price || '').trim(),
     note,
+    // A photo put in the form's Photo field is a deliberate choice, so it wins.
+    // An image found anywhere else in the body is only a fallback.
+    pick: firstImage(f.photo),
     photo: firstImage(f.photo) || firstImage(body),
   }
 }

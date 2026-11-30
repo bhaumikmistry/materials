@@ -3,8 +3,9 @@
  *
  * One issue per object. The link is read once for a picture and a price, and
  * the result is kept in api.json, so a run only visits links it has not seen.
- * A picture found on the link wins; a photo pasted into the issue is the
- * fallback for pages that have none.
+ * A photo pasted into the form's Photo field wins, because it was chosen. With
+ * none, the link's own picture is used, and a photo found elsewhere in the body
+ * is the last resort for pages that have none.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { parseIssue, isPublicUrl, readPage, isGenericImage } from './lib.mjs'
@@ -102,7 +103,7 @@ async function main() {
       }
     }
 
-    const imageSource = image ? 'link' : p.photo ? 'photo' : ''
+    const imageSource = p.pick ? 'photo' : image ? 'link' : p.photo ? 'photo' : ''
     objects.push({
       id: issue.number,
       title: p.title,
@@ -113,7 +114,7 @@ async function main() {
       price,
       scrapedPrice,
       note: p.note,
-      image: image || p.photo,
+      image: p.pick || image || p.photo,
       imageSource,
       checked,
       createdAt: issue.created_at,
