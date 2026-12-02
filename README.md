@@ -15,6 +15,7 @@ Open a new issue and pick **Object**. The title is the name.
 | Status | Own or Want. |
 | Category | Live, Work, Play, Eat, Wear or Care. |
 | Price | Optional. Wins over a price found on the page. Write it as it should show. |
+| Year | Optional. The year you got it or added it. Empty means the year the issue was opened. A label like `2025` works too. |
 | Note | Optional. A line on why. |
 | Photo | Optional. Drag an image in or paste its address. When given it is the picture, even if the link has one. Without it the link's own picture is used. |
 

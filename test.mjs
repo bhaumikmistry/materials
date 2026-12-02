@@ -136,3 +136,12 @@ test('a price is read from the structured data of a product page', () => {
   assert.equal(priceFromStructuredData('<p>no data</p>'), '')
   assert.equal(readPage(ld({ offers: { price: 2.9, priceCurrency: 'USD' } }) + '<meta property="og:image" content="https://a.example/i.png">', 'https://a.example/').price, '$2.90')
 })
+
+test('the year comes from the form, then a label, and is 0 when neither says', () => {
+  const body = (year) => `### Link\n\nhttps://a.example/x\n\n### Status\n\nOwn\n\n### Category\n\nWear\n\n### Year\n\n${year}\n\n### Note\n\n_No response_`
+  assert.equal(parseIssue({ title: 'x', labels: [], body: body('2025') }).year, 2025)
+  assert.equal(parseIssue({ title: 'x', labels: [], body: body('bought in 2024, I think') }).year, 2024)
+  assert.equal(parseIssue({ title: 'x', labels: [], body: body('_No response_') }).year, 0)
+  assert.equal(parseIssue({ title: 'x', labels: ['2023'], body: body('2025') }).year, 2023)
+  assert.equal(parseIssue({ title: 'x', labels: [], body: 'https://a.example/x' }).year, 0)
+})

@@ -185,6 +185,7 @@ async function main() {
       price,
       scrapedPrice,
       note: p.note,
+      year: p.year || new Date(issue.created_at).getUTCFullYear(),
       image: kept.image,
       imageFrom: kept.imageFrom,
       imgv: kept.imgv,

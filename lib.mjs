@@ -73,12 +73,19 @@ export function parseIssue(issue) {
     CATEGORIES.find((c) => c === (f.category || '').toLowerCase()) ||
     ''
 
+  // The year it was added. Written in the form's Year field, or as a label like
+  // 2025. With neither, index.mjs falls back to the year the issue was opened.
+  const yearLabel = labels.find((l) => /^(19|20)\d{2}$/.test(l))
+  const yearField = /\b((?:19|20)\d{2})\b/.exec(f.year || '')
+  const year = yearLabel ? Number(yearLabel) : yearField ? Number(yearField[1]) : 0
+
   return {
     title: issue.title.trim(),
     link,
     status,
     category,
     price: (f.price || '').trim(),
+    year,
     note,
     // A photo put in the form's Photo field is a deliberate choice, so it wins.
     // An image found anywhere else in the body is only a fallback.

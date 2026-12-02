@@ -28,6 +28,12 @@ body:
     attributes:
       label: Price
       description: Only needed if the page does not share one. Written as it should show, like $42 or ₹3,699.
+  - type: input
+    id: year
+    attributes:
+      label: Year
+      description: The year you got it or added it, like 2026. Leave empty for the year this issue is opened.
+      placeholder: "2026"
   - type: textarea
     id: note
     attributes:
